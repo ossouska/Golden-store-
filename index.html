@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Golden Store</title>
+  <style>
+    /* الخلفية المتحركة - نقاط صغيرة تتحرك ببطء */
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: #000;
+      color: white;
+      text-align: center;
+      direction: rtl;
+      overflow-x: hidden;
+      position: relative;
+      height: 100vh;
+    }
+    /* نقاط متحركة */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,0.15) 2px, transparent 3px),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,0.1) 2px, transparent 3px),
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,0.2) 2px, transparent 3px);
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      animation: moveDots 60s linear infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    @keyframes moveDots {
+      0% {background-position: 0 0, 0 0, 0 0;}
+      100% {background-position: 200px 200px, 200px 0, 0 200px;}
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: rgba(0,0,0,0.75);
+      border-radius: 12px;
+      box-shadow: 0 0 20px #000;
+    }
+
+    .category {
+      background-color: rgba(0, 0, 0, 0.75);
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #000;
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      transition: background-color 0.3s ease;
+    }
+    .category:hover {
+      background-color: rgba(0, 0, 0, 0.9);
+    }
+    .category img {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      margin-left: 15px;
+      object-fit: cover;
+    }
+    .category h2 {
+      margin: 0 0 5px 0;
+      flex-grow: 1;
+      text-align: right;
+      user-select: none;
+    }
+    .category p {
+      font-size: 14px;
+      color: #ccc;
+      margin: 0;
+      flex-grow: 2;
+      text-align: right;
+      user-select: none;
+    }
+
+    /* باقات مخفية افتراضيا */
+    .packages {
+      max-height: 0;
+      overflow: hidden;
+      margin-top: 10px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 0 15px;
+      opacity: 0;
+      transition: max-height 0.5s ease, opacity 0.5s ease, padding 0.5s ease;
+    }
+    .packages.active {
+      max-height: 1500px; /* تكفي لكل الباقات */
+      opacity: 1;
+      padding: 15px;
+      transition: max-height 0.7s ease, opacity 0.7s ease, padding 0.7s ease;
+    }
+
+    .package {
+      background-color: rgba(255, 255, 255, 0.1);
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.3s ease;
+    }
+    .package:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+    .package img {
+      width: 80px;
+      height: 60px;
+      border-radius: 6px;
+      margin-left: 15px;
+      object-fit: cover;
+      user-select: none;
+    }
+    .package p {
+      margin: 0;
+      flex-grow: 1;
+      font-weight: bold;
+      font-size: 16px;
+      user-select: none;
+    }
+
+    .btn {
+      padding: 8px 15px;
+      background-color: #25D366;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn:hover {
+      background-color: #128c4a;
+    }
+
+    .custom-request-box {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+    }
+    .custom-request-box.active {
+      display: flex;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0 15px 0;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+    }
+
+    .payment-info {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      margin: 30px auto;
+      max-width: 500px;
+      border-radius: 10px;
+      user-select: none;
+      text-align: right;
+    }
+    .payment-info ul {
+      list-style:none;
+      padding: 0;
+      margin: 0;
+    }
+    .payment-info li {
+      margin: 10px 0;
+      font-size: 1.1em;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 15px;
+      background: #111;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    #topBtn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      background: #444;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div onclick="showCategory('freefire')" class="category" style="background: linear-gradient(45deg, #FFB700, #FF7A00);">
+      <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="Free Fire" />
+      <div>
+        <h2>Free Fire</h2>
+        <p>اشحن جواهر فري فاير بأسعار تنافسية.</p>
+      </div>
+    </div>
+    <div id="freefire" class="packages">
+      <div class="package">
+        <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="530 جواهرة" />
+        <p> 530D    9DT </p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 530 جواهرة Free Fire" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="1080 اريد جواهرة" />
+        <p> 1080D  39DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 1080 جواهرة Free Fire" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="Weekly Membership" />
+        <p>Weekly Membership 9DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد Weekly Membership" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="Monthly Membership" />
+        <p>Monthly Membership 39DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد Monthly Membership  
+        " target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/qqkK4ybw/images-removebg-preview.png" alt="Booyah Pass card" />
+        <p>Booyah Pass card 12DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=اريد Booyah Pass card" target="_blank">اطلب الآن</a>
+      </div>
+    </div>
+
+    <div onclick="showCategory('netflix')" class="category" style="background: linear-gradient(45deg, #E50914, #000000);">
+      <img src="https://i.postimg.cc/Kvnt94Mc/Brand-Assets-Logos-02-NSymbol-removebg-preview.png" alt="Netflix" />
+      <div>
+        <h2>Netflix</h2>
+        <p>اشترك في نتفليكس بجودة العالية وبأفضل سعر.</p>
+      </div>
+    </div>
+    <div id="netflix" class="packages">
+      <div class="package">
+        <img src="https://i.postimg.cc/Kvnt94Mc/Brand-Assets-Logos-02-NSymbol-removebg-preview.png" alt="Basic plan" />
+        <p>basic plan  16DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text= اريد basic plan" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/Kvnt94Mc/Brand-Assets-Logos-02-NSymbol-removebg-preview.png" alt="اشترك Standard plan" />
+        <p> Standard plan 36DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=اريد Standard plan" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/Kvnt94Mc/Brand-Assets-Logos-02-NSymbol-removebg-preview.png" alt="Premium plan" />
+        <p>Premium plan 40DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=اريد  Premium plan " target="_blank">اطلب الآن</a>
+      </div>
+    </div>
+
+    <div onclick="showCategory('efootball')" class="category" style="background: linear-gradient(45deg, #004B93, #2F75B5);">
+      <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="eFootball" />
+      <div>
+        <h2>eFootball</h2>
+        <p>اشحن نقاط eFootball مباشرة إلى حسابك.</p>
+      </div>
+    </div>
+    <div id="efootball" class="packages">
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="130 نقطة" />
+        <p>130 coin  4.5D</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 130 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="300 نقطة" />
+        <p>300 coin 11DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 300 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="550 نقطة" />
+        <p>550 coin 20DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 550 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="750 نقطة" />
+        <p>750 coin 26DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 750 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="1040 نقطة" />
+        <p>1040 coin 35DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 1040 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+      <div class="package">
+        <img src="https://i.postimg.cc/vB0XPTgS/untitled-0-2-removebg-preview.png" alt="2130 نقطة" />
+        <p>2130 coin 72DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد 2130 نقطة eFootball" target="_blank">اطلب الآن</a>
+      </div>
+    </div>
+
+    <div onclick="showCategory('visa')" class="category" style="background: linear-gradient(45deg, #3C3C3B, #C69300); color: #fff;">
+      <img src="https://i.postimg.cc/BvXxqpXN/3b38ef8f2bf7505815dbbe732d838ddc-removebg-preview.png" alt="Visa Card" />
+      <div>
+        <h2>Visa Card</h2>
+        <p>بطاقات فيزا جاهزة للشحن والشراء.</p>
+      </div>
+    </div>
+    <div id="visa" class="packages">
+      <div class="package">
+        <img src="https://i.postimg.cc/BvXxqpXN/3b38ef8f2bf7505815dbbe732d838ddc-removebg-preview.png" alt="Visa verifier 5$" />
+        <p>Visa 5$ - 35DT</p>
+        <a class="btn" href="https://wa.me/21644766801?text=أريد بطاقة Visa 5$" target="_blank">اطلب الآن</a>
+      </div>
+    </div>
+
+    <div onclick="showCategory('custom')" class="category" style="background: linear-gradient(45deg, #666666, #999999); color: #fff;">
+      <img src="https://i.postimg.cc/PJGbVDfy/recherche-universelle-google-definition.png" alt="Custom Recharge" />
+      <div>
+        <h2>شحن حسب الطلب - Custom Recharge</h2>
+        <p>اكتب أي طلب خاص ترغب به (مثل تطبيقات أو ألعاب غير موجودة هنا).</p>
+      </div>
+    </div>
+    <div id="custom" class="custom-request-box">
+      <input type="text" id="customRequest" placeholder="تستطيع طلب شراء في اي تطبيق يدعم بطاقة visa" />
+      <a class="btn" href="#" onclick="sendOrder()">إرسال الطلب</a>
+    </div>
+
+    <div class="payment-info">
+      <h3>💰 طرق الدفع</h3>
+      <p>نحن نقبل الدفع عبر:</p>
+      <ul>
+        <li>💳 D17</li>
+        <li>🏦 PostePay</li>
+      </ul>
+    </div>
+  </div>
+
+  <button onclick="scrollToTop()" id="topBtn">⬆</button>
+
+  <footer>
+    جميع الحقوق محفوظة © Golden Store 2025
+  </footer>
+
+  <script>
+    function showCategory(id) {
+      const all = document.querySelectorAll('.packages, .custom-request-box');
+      all.forEach(section => {
+        if(section.id === id) {
+          section.classList.toggle('active');
+          if(id === 'custom') {
+            section.style.display = section.classList.contains('active') ? 'flex' : 'none';
+          }
+        } else {
+          section.classList.remove('active');
+          if(section.id === 'custom') {
+            section.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    function sendOrder() {
+      const custom = document.getElementById("customRequest").value;
+      if(custom.trim() === "") {
+        alert("يرجى كتابة طلبك الخاص أولاً.");
+        return;
+      }
+      const message = "طلب خاص: " + custom;
+      const url = `https://wa.me/21644766801?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onscroll = function() {
+      const btn = document.getElementById("topBtn");
+      btn.style.display = (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) ? "block" : "none";
+    }
+  </script>
+</body>
+</html>
